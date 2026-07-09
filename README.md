@@ -70,10 +70,11 @@ The destroy/apply round trip is documented and repeatable. **Reproducibility is 
 Tracked with status in [`docs/evidence/`](docs/evidence/README.md):
 
 - ✅ Converged plan: `No changes. Your infrastructure matches the configuration.`
-- ✅ Plan-on-PR: the pipeline rendering a proposed org change, keyless
-- ✅ Apply-on-merge: a merge to main becoming real infrastructure, keyless
-- ✅ Org policy denial: a service-account key request, refused by the platform itself
-- ✅ IAP identity challenge on the demo workload, and a 403 for an unauthorized account *(Act 3)*
+- ✅ Plan-on-PR and apply-on-merge: proposals rendered, merges becoming infrastructure — keyless throughout
+- ✅ The platform refusing violations: an SA key request denied by org policy; the default compute SA born with zero privilege
+- ✅ The vending machine: a hardened project created by a pull request
+- ✅ Zero trust, proven both ways: IAP identity challenge and asserted identity on the allow path; 403 for an authenticated-but-unauthorized account
+- ✅ Reproducibility: the paid layer destroyed through the same pipeline that built it
 
 ## Honest limitations
 
