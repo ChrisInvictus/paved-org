@@ -73,7 +73,7 @@ Tracked with status in [`docs/evidence/`](docs/evidence/README.md):
 - ✅ Plan-on-PR: the pipeline rendering a proposed org change, keyless
 - ✅ Apply-on-merge: a merge to main becoming real infrastructure, keyless
 - ✅ Org policy denial: a service-account key request, refused by the platform itself
-- 🔜 IAP identity challenge on the demo workload, and a 403 for an unauthorized account *(Act 3)*
+- ✅ IAP identity challenge on the demo workload, and a 403 for an unauthorized account *(Act 3)*
 
 ## Honest limitations
 
