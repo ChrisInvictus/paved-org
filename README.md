@@ -1,6 +1,7 @@
 # paved-org 🛣️
 
-*A GCP organization baseline as code: org-wide guardrails, a project factory that vends secure-by-default, and a zero-trust workload driving on the paved road.*
+*A GCP organization baseline as code: org-wide guardrails, a project factory that vends secure-by-default, and a zero-trust workload driving on the paved road via IAP, keyless WIF pipeline. 
+Prevention half of CloudCanary.*
 
 ## The thesis
 
