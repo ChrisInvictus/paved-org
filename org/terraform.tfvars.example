@@ -1,0 +1,20 @@
+# Copy to terraform.tfvars and fill in. terraform.tfvars is gitignored;
+# nothing here is secret, but real identifiers stay out of the public
+# repo on principle. Backend config (bucket/prefix) goes in backend.hcl,
+# also gitignored — see docs/bootstrap.md.
+
+# gcloud organizations list
+org_id = "123456789012"
+
+# gcloud organizations list --format='value(owner.directoryCustomerId)'
+directory_customer_id = "C0abc12de"
+
+# Bootstrap project hosting the WIF pool, deployer SA, and state bucket
+seed_project_id = "paved-org-seed"
+
+# EXACT canonical capitalization of your GitHub owner/repo — the WIF
+# trust condition is a case-sensitive string match (bootstrap.md, trap 6)
+github_repository = "YourGitHubUser/paved-org"
+
+# The state bucket created in bootstrap step 6
+state_bucket = "paved-org-tfstate-123456789012"

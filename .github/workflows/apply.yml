@@ -1,0 +1,67 @@
+# Act 2 — apply-on-merge, matrixed over both stacks. Same keyless
+# identity; stacks apply independently on their own state prefixes and
+# concurrency lanes.
+
+name: apply
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "org/**"
+      - "modules/**"
+      - "workloads/**"
+      - ".github/workflows/**"
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  TF_VAR_org_id: ${{ vars.ORG_ID }}
+  TF_VAR_directory_customer_id: ${{ vars.DIRECTORY_CUSTOMER_ID }}
+  TF_VAR_seed_project_id: ${{ vars.SEED_PROJECT_ID }}
+  TF_VAR_state_bucket: ${{ vars.TF_STATE_BUCKET }}
+  TF_VAR_github_repository: ${{ github.repository }}
+  TF_VAR_billing_account: ${{ vars.BILLING_ACCOUNT }}
+  TF_VAR_demo_domain: ${{ secrets.DEMO_DOMAIN }}
+  TF_VAR_iap_members: ${{ secrets.IAP_MEMBERS }}
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - stack: org
+            dir: org
+            prefix: org
+          - stack: demo
+            dir: workloads/demo
+            prefix: workloads-demo
+    concurrency: terraform-${{ matrix.prefix }}
+    defaults:
+      run:
+        working-directory: ${{ matrix.dir }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Authenticate to GCP (WIF, keyless)
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOYER_SA }}
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.*"
+
+      - name: terraform init
+        run: |
+          terraform init -input=false \
+            -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}" \
+            -backend-config="prefix=${{ matrix.prefix }}"
+
+      - name: terraform apply
+        run: terraform apply -input=false -auto-approve -no-color
