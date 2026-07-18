@@ -1,0 +1,64 @@
+# OpenClaw gateway — hardened containerized deployment (staging).
+#
+# Every hardening decision is declarative and lives in this file, so the file is
+# the documentation. The image is the official GHCR build, pinned by immutable
+# digest. The gateway runs through OpenClaw's own documented startup; all
+# hardening here is deployment-level isolation, applied around that startup.
+#
+# Threat model: self-hosted, always-on, loopback-bound gateway reached over a
+# private tailnet. See docs/runbooks/securing-mcp-setup.md (Part 2).
+#
+# Secret-handling note: OpenClaw's documented flow persists its gateway token and
+# channel tokens into its state directory (the named volume below). This
+# deployment does not claim to remove those from disk; it bounds access to them
+# with container isolation (read-only rootfs, dropped capabilities,
+# no-new-privileges, non-root user). Native Docker-secrets injection is a
+# documented enhancement, deferred (see runbook roadmap).
+
+services:
+  openclaw-gateway:
+    # Official image, pinned by immutable digest (not a mutable tag) for
+    # reproducibility and provenance.
+    image: ghcr.io/openclaw/openclaw@sha256:6a31d44b2944e7adcd2b582bf6fb463111264ebca97a0201795b799135bd102c
+
+    container_name: openclaw-gateway
+
+    # Runs as the image's built-in non-root 'node' user (uid 1000), declared
+    # explicitly rather than trusted implicitly.
+    user: "1000:1000"
+
+    # --- Isolation (the containment layer) ---------------------------------
+    read_only: true                    # immutable root filesystem
+    cap_drop: [ALL]                    # drop every Linux capability
+    security_opt:
+      - no-new-privileges:true         # block setuid/privilege escalation
+    # No docker socket mount. No privileged. No added capabilities.
+
+    # --- Writable surfaces: explicit and minimal ---------------------------
+    # With a read-only rootfs, the process needs declared scratch. tmpfs is
+    # RAM-backed and never persisted.
+    tmpfs:
+      - /tmp:mode=1777,size=128m
+
+    # Named volume for gateway state: OpenClaw persists its config store here,
+    # AND the exec-approvals gate (exec-approvals.json + socket). This MUST
+    # persist or the B5 approval gate reverts to the ask=off default — the
+    # High-severity finding, re-opened. Validation gate 2 checks this explicitly.
+    volumes:
+      - openclaw-state:/home/node/.openclaw
+
+    # --- Exposure ----------------------------------------------------------
+    # Publish to host loopback ONLY. Tailscale reaches the gateway via the
+    # host's tailnet interface. No routable bind; no public ingress.
+    ports:
+      - "127.0.0.1:18789:18789"
+
+    # --- Resource limits ---------------------------------------------------
+    mem_limit: 1g
+    cpus: 1.5
+
+    # --- Supervision -------------------------------------------------------
+    restart: unless-stopped
+
+volumes:
+  openclaw-state:
